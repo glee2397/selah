@@ -1,4 +1,4 @@
-const VERSION='8cc61a3fb096';
+const VERSION='c5b96e55a979';
 const BASE=self.registration.scope;
 const folder=new URL(BASE).pathname;
 const prefix='selah-shell'+(folder==='/'?'':':'+encodeURIComponent(folder))+'-';
@@ -34,9 +34,25 @@ self.addEventListener('fetch',ev=>{
   const index=path===BASE||path===key('index.html');
   if(!index&&!ASSETS.some(x=>key(x)===path))return;
   if(u.search&&!index)return;
-  if(index&&u.search&&!['?source=home','?standalone=1','?v=3','?v=4','?v=41','?v=42','?v=5','?v=6','?v=7','?v=8'].includes(u.search))return;
   ev.respondWith((async()=>{
+    // Revalidate the same canonical page on launch. Don't let a captive portal or
+    // a connection that stalls replace the last fully installed offline shell.
+    if(index){
+      const abort=new AbortController();
+      const timer=setTimeout(()=>abort.abort(),4500);
+      try{
+        const page=await fetch(BASE,{cache:'no-cache',credentials:'same-origin',signal:abort.signal});
+        if(page.ok&&!page.redirected&&page.type!=='opaque'){
+          const html=await page.clone().text();
+          if(/data-selah-version="[a-f0-9]{12}"/.test(html)&&html.includes('</html>'))return page;
+        }
+      }catch{}finally{clearTimeout(timer)}
+    }
     const response=await caches.match(index?BASE:path,{cacheName:NAME,ignoreVary:true});
     return response||fetch(r);
   })());
+});
+
+self.addEventListener('message',e=>{
+  if(e.data==='selah-version')e.source?.postMessage({type:'selah-version',version:VERSION});
 });
