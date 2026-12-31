@@ -1,4 +1,4 @@
-const VERSION='12b88099ef42';
+const VERSION='431ec4767587';
 const BASE=self.registration.scope;
 const folder=new URL(BASE).pathname;
 const prefix='selah-shell'+(folder==='/'?'':':'+encodeURIComponent(folder))+'-';
@@ -24,7 +24,7 @@ self.addEventListener('install',ev=>ev.waitUntil((async()=>{
 })()));
 self.addEventListener('activate',ev=>ev.waitUntil((async()=>{
   await self.clients.claim();
-  for(const k of await caches.keys())if(k.startsWith(prefix)&&k!==NAME)await caches.delete(k);
+  for(const k of await caches.keys())if(k.startsWith(prefix)&&/^[a-f0-9]{12}$/.test(k.slice(prefix.length))&&k!==NAME)await caches.delete(k);
 })()));
 self.addEventListener('fetch',ev=>{
   const r=ev.request;
@@ -34,7 +34,7 @@ self.addEventListener('fetch',ev=>{
   const index=path===BASE||path===key('index.html');
   if(!index&&!ASSETS.some(x=>key(x)===path))return;
   if(u.search&&!index)return;
-  if(index&&u.search&&!['?source=home','?standalone=1','?v=3'].includes(u.search))return;
+  if(index&&u.search&&!['?source=home','?standalone=1','?v=3','?v=4'].includes(u.search))return;
   ev.respondWith((async()=>{
     const response=await caches.match(index?BASE:path,{cacheName:NAME,ignoreVary:true});
     return response||fetch(r);
