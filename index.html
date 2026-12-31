@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko" data-selah-version="431ec4767587">
+<html lang="ko" data-selah-version="f9b422a18552">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -762,7 +762,7 @@ dialog .check{color:var(--primary)}
 </dialog>
 <div role="status" class="toast" id="toast" hidden></div>
 <noscript><div style="position:fixed;inset:0;z-index:999;background:#f4f7f5;display:grid;place-content:center;text-align:center;padding:28px;line-height:1.7;word-break:keep-all"><h2>셀라 · 찬송가 반주기</h2><p>이 미리보기에서는 반주가 실행되지 않아요.<br>웹 주소를 Safari나 Chrome에서 열어 주세요.</p></div></noscript>
-<script>const APP_VERSION="431ec4767587";
+<script>const APP_VERSION="f9b422a18552";
 const fontLicense="Noto Music \u00b7 Copyright 2018 Google Inc. All Rights Reserved.\nNoto Serif CJK KR\nCopyright: 2010-2012, Google Corporation\nLicense: SIL-1.1\n -----------------------------------------------------------\n SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n -----------------------------------------------------------\n .\n PREAMBLE\n .\n The goals of the Open Font License (OFL) are to stimulate worldwide\n development of collaborative font projects, to support the font\n creation efforts of academic and linguistic communities, and to provide\n a free and open framework in which fonts may be shared and improved in\n partnership with others.\n .\n The OFL allows the licensed fonts to be used, studied, modified and\n redistributed freely as long as they are not sold by themselves. The\n fonts, including any derivative works, can be bundled, embedded,\n redistributed and/or sold with any software provided that any reserved\n names are not used by derivative works. The fonts and derivatives,\n however, cannot be released under any other type of license. The\n requirement for fonts to remain under this license does not apply to\n any document created using the fonts or their derivatives.\n .\n DEFINITIONS\n .\n \"Font Software\" refers to the set of files released by the Copyright\n Holder(s) under this license and clearly marked as such. This may\n include source files, build scripts and documentation.\n .\n \"Reserved Font Name\" refers to any names specified as such after the\n copyright statement(s).\n .\n \"Original Version\" refers to the collection of Font Software components\n as distributed by the Copyright Holder(s).\n .\n \"Modified Version\" refers to any derivative made by adding to,\n deleting, or substituting -- in part or in whole -- any of the\n components of the Original Version, by changing formats or by porting\n the Font Software to a new environment.\n .\n \"Author\" refers to any designer, engineer, programmer, technical writer\n or other person who contributed to the Font Software.\n .\n PERMISSION & CONDITIONS\n .\n Permission is hereby granted, free of charge, to any person obtaining a\n copy of the Font Software, to use, study, copy, merge, embed, modify,\n redistribute, and sell modified and unmodified copies of the Font\n Software, subject to the following conditions:\n .\n 1) Neither the Font Software nor any of its individual components, in\n Original or Modified Versions, may be sold by itself.\n .\n 2) Original or Modified Versions of the Font Software may be bundled,\n redistributed and/or sold with any software, provided that each copy\n contains the above copyright notice and this license. These can be\n included either as stand-alone text files, human-readable headers or\n in the appropriate machine-readable metadata fields within text or\n binary files as long as those fields can be easily viewed by the user.\n .\n 3) No Modified Version of the Font Software may use the Reserved Font\n Name(s) unless explicit written permission is granted by the\n corresponding Copyright Holder. This restriction only applies to the\n primary font name as presented to the users.\n .\n 4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\n Software shall not be used to promote, endorse or advertise any\n Modified Version, except to acknowledge the contribution(s) of the\n Copyright Holder(s) and the Author(s) or with their explicit written\n permission.\n .\n 5) The Font Software, modified or unmodified, in part or in whole, must\n be distributed entirely under this license, and must not be distributed\n under any other license. The requirement for fonts to remain under this\n license does not apply to any document created using the Font Software.\n .\n TERMINATION\n .\n This license becomes null and void if any of the above conditions are\n not met.\n .\n DISCLAIMER\n .\n THE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\n EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\n MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\n OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\n COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\n INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\n DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\n FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\n OTHER DEALINGS IN THE FONT SOFTWARE.\n";
 
 /* TimGM6mb, (c) 2004 Tim Brechbill, 2010 David Bolton. GPL-2.
@@ -3458,14 +3458,94 @@ function bookDB(){
    r.onerror=r.onblocked=()=>reject(Error('저장소를 열 수 없습니다.'));
  });
 }
-async function bookStorage(mode,blob){
- const db=await bookDB();
- return new Promise((res,rej)=>{
-   const tx=db.transaction('editions',mode==='read'?'readonly':'readwrite'),table=tx.objectStore('editions');
-   const q=mode==='read'?table.get('current'):mode==='delete'?table.delete('current'):table.put(blob,'current');
-   tx.oncomplete=()=>res(q.result);
-   tx.onabort=tx.onerror=()=>rej(tx.error||Error('저장 공간을 확인하세요.'));
+const scoreShelf='selah-books'+siteSuffix;
+const storageStep=1048576;
+async function storageBackend(store){
+ if(store==='cache'){
+   if(!window.caches||location.protocol==='file:')throw Error('CacheStorage unavailable');
+   const box=await caches.open(scoreShelf);
+   const path=k=>new URL('./.local-songbook/'+k,location.href).href;
+   // Local Cache Storage keys only. These URLs are never sent to the network.
+   return async (mode,k,v)=>{
+     if(mode==='read'){
+       const r=await box.match(path(k));if(!r)return null;
+       return k==='current'?r.json():r.arrayBuffer();
+     }
+     if(mode==='delete')return box.delete(path(k));
+     await box.put(path(k),new Response(k==='current'?JSON.stringify(v):v));
+   };
+ }
+ const connection=await bookDB();
+ return (mode,k,v)=>new Promise((resolve,reject)=>{
+   const tx=connection.transaction('editions',mode==='read'?'readonly':'readwrite');
+   const table=tx.objectStore('editions');
+   const q=mode==='read'?table.get(k):mode==='delete'?table.delete(k):table.put(v,k);
+   tx.oncomplete=()=>resolve(q.result);
+   tx.onabort=()=>reject(tx.error||Error('저장 실패'));
  });
+}
+function segmentIds(obj){
+ if(!obj||obj instanceof Blob)return [];
+ ensure(typeof obj.prefix==='string'&&/^s[0-9]+_[a-z0-9]*$/.test(obj.prefix)&&Number.isInteger(obj.count)&&obj.count>0&&obj.count<250);
+ return Array.from({length:obj.count},(_,i)=>obj.prefix+'_'+i);
+}
+async function readSegments(io,ref){
+ if(!ref||ref instanceof Blob)return ref;
+ const list=segmentIds(ref),parts=[];
+ for(let i=0;i<list.length;i+=6){
+   const data=await Promise.all(list.slice(i,i+6).map(k=>io('read',k)));
+   for(const chunk of data){ensure(chunk instanceof ArrayBuffer&&chunk.byteLength<=storageStep);parts.push(new Blob([chunk]))}
+ }
+ const value=new Blob(parts,{type:'application/zip'});ensure(value.size===ref.size);
+ return value;
+}
+async function clearSegments(io,ref){
+ const ids=segmentIds(ref);
+ for(let i=0;i<ids.length;i+=8)await Promise.all(ids.slice(i,i+8).map(k=>io('delete',k)));
+}
+async function bookStorage(mode,blob){
+ const issues=[];
+ if(mode==='delete'){
+   const io=await storageBackend(hymnBook.storeName);
+   const ref=await io('read','current');
+   await io('delete','current');await clearSegments(io,ref);
+   return;
+ }
+ const stores=pref.scoreStore==='cache'?['cache','idb']:['idb','cache'];
+ for(const name of stores){
+   let io,ref;
+   try{
+     io=await storageBackend(name);
+     const old=await io('read','current');
+     if(mode==='read'){
+       if(!old)continue;
+       const value=await readSegments(io,old);
+       hymnBook.storeName=name;return value;
+     }
+     ref={prefix:'s'+Date.now()+'_'+Math.random().toString(36).slice(2),size:blob.size,count:Math.ceil(blob.size/storageStep)};
+     const ids=segmentIds(ref);
+     for(let i=0;i<ids.length;i+=5){
+       await Promise.all(ids.slice(i,i+5).map(async(k,j)=>{
+         const at=(i+j)*storageStep;
+         const bytes=await blob.slice(at,at+storageStep).arrayBuffer();
+         await io('write',k,bytes);
+       }));
+       $('waitBook').textContent='악보집 저장 중  '+Math.min(100,Math.floor(100*(i+5)/ids.length))+'%';
+     }
+     $('waitBook').textContent='저장한 악보집을 확인하는 중…';
+     const value=await readSegments(io,ref);
+     await parseBook(value,false);
+     await io('write','current',ref);
+     pref.scoreStore=hymnBook.storeName=name;
+     clearSegments(io,old).catch(()=>{});
+     return value;
+   }catch(e){
+     if(io&&ref)clearSegments(io,ref).catch(()=>{});
+     issues.push(name+' '+(e?.name||'')+' '+String(e?.message||e).slice(0,110));
+   }
+ }
+ if(mode==='read'&&issues.length<2)return;
+ throw Error(issues.join(' / '));
 }
 function ensure(ok){if(!ok)throw Error('셀라 악보집을 읽지 못했습니다. 변환된 ZIP 파일을 압축을 풀지 않고 선택하세요.')}
 function validateMusic(m,b){
@@ -3545,7 +3625,7 @@ function installBook(blob,data,status){
 }
 function updateBookUI(){
  const n=hymnBook.catalog.size;
- $('openBook').textContent=n?'내 악보집 '+n+'곡':'악보집 불러오기';
+ $('openBook').textContent=n?(hymnBook.data?.subset?'예배용 ':'내 악보집 ')+n+'곡':'악보집 불러오기';
  $('libBook').textContent=n?'악보집 관리 · '+n+'곡':'전곡 악보집 불러오기';
  for(const id of ['openBook','libBook'])$(id).disabled=hymnBook.busy;
 }
@@ -3554,6 +3634,73 @@ function bookWait(b,msg='악보집을 여는 중…'){
  document.querySelector('.layout').inert=b||stage.single;document.querySelector('.top').inert=b||stage.single;
  updateBookUI();
 }
+async function localSelection(selected){
+ const full=hymnBook.data,source=hymnBook.blob;
+ const songs=full.songs.filter(b=>selected.includes(b.id));
+ ensure(songs.length>0);
+ const pieces=[],images=[],ids=new Map();
+ let pos=0;
+ function add([from,len,crc,top]){
+   const at=pos;pieces.push(source.slice(from,from+len));pos+=len;
+   return [at,len,crc,top];
+ }
+ const mark=add(full.mark);
+ const move=id=>{
+   if(!ids.has(id)){ids.set(id,images.length);images.push(add(full.images[id]))}
+   return ids.get(id);
+ };
+ const indexed=songs.map(s=>({...s,pages:s.pages.map(v=>v.map(p=>p.map(move)))}));
+ const raw=new TextEncoder().encode(JSON.stringify({format:'selah-4',subset:true,source:full.source,songs:indexed,images,mark}));
+ const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',raw));
+ const hex=Array.from(digest,x=>x.toString(16).padStart(2,'0')).join('');
+ const footer='SELAH4:'+String(pos).padStart(12,'0')+':'+String(raw.length).padStart(10,'0')+':'+hex;
+ return new Blob([...pieces,raw,new Uint8Array([0]),footer],{type:'application/octet-stream'});
+}
+function spaceInfo(){
+ if(!navigator.storage?.estimate)return;
+ const el=$('shelfSize');
+ navigator.storage.estimate().then(({usage,quota})=>{
+   if(el&&quota)el.textContent='브라우저가 보고한 남은 공간은 약 '+Math.floor(Math.max(0,quota-usage)/1000000).toLocaleString()+' MB입니다.';
+ }).catch(()=>{});
+}
+function saveSelection(){
+ const ids=[...new Set([current.id,...pref.set,...pref.fav])].filter(i=>hymnBook.catalog.has(i));
+ const body='<p>현재 곡과 예배 순서, 즐겨찾기를 모았습니다. 저장할 장 번호를 공백이나 쉼표로 구분하세요.</p>'+
+ '<label for="keepNumbers">저장할 장 번호</label><textarea id="keepNumbers" rows="3" maxlength="3200">'+ids.join(', ')+'</textarea><p id="pickSpace" class="hint"></p>'+
+ '<p class="message">다음에 앱을 열면 선택한 곡과 기본곡이 보입니다. 기기에 저장한 기존 악보집은 선택한 곡으로 교체됩니다. 지금은 계속 전곡을 쓸 수 있고 원본 ZIP은 유지됩니다.</p><p id="shelfSize" class="hint"></p>';
+ show('예배용 곡만 저장',body,[['취소','secondary',close],['선택 저장','primary',async()=>{
+   const input=readIds();if(!input)return;
+   close();bookWait(true,'예배용 곡을 저장하는 중…');
+   try{
+     const blob=await localSelection(input);
+     await parseBook(blob,true);
+     const check=await bookStorage('write',blob);
+     const d=await parseBook(check,false);
+     ensure(d.songs.length===input.length);
+     hymnBook.state='예배용 '+input.length+'곡 저장됨';save();
+     toast('다음 실행을 위해 '+input.length+'곡을 저장했습니다.',4400);
+   }catch(e){
+     show('선택한 곡을 저장하지 못했습니다','<p>곡 수를 줄이거나 이 기기의 ZIP을 열 때마다 다시 선택하세요. 앱이 오프라인 준비 완료 상태이면 인터넷 없이 불러올 수 있습니다.</p><p id="shelfSize" class="hint"></p>',[['닫기','primary',close]]);spaceInfo();
+   }finally{bookWait(false)}
+ }]]);
+ function readIds(){
+   const list=[...new Set($('keepNumbers').value.trim().split(/[\s,，]+/).filter(Boolean).map(x=>Number(x.replace(/장$/,''))))];
+   const usable=list.length>0&&list.every(i=>hymnBook.catalog.has(i));
+   foot.lastElementChild.disabled=!usable;
+   if(!usable){$('pickSpace').textContent='악보집에 있는 장 번호를 입력하세요.';return null}
+   const pics=new Set(list.flatMap(k=>hymnBook.catalog.get(k).printed.pages.flat(2)));
+   const n=sum([...pics],id=>hymnBook.data.images[id][1])+hymnBook.data.mark[1];
+   $('pickSpace').textContent=list.length+'곡 · 이미지 약 '+(n/1000000).toFixed(2)+' MB';
+   return list;
+ }
+ $('keepNumbers').oninput=readIds;readIds();spaceInfo();
+}
+function showSessionBook(reason){
+ const shortage=/quota/i.test(reason);
+ show('전곡을 열었습니다','<p class="message">'+(shortage?'브라우저의 저장 한도가 부족합니다.':'이 브라우저에 악보집 전체를 저장할 수 없습니다.')+'</p><p>지금은 전곡을 연주할 수 있습니다. 다음 실행 때에도 쓰려면 ZIP을 기기에 보관하고 다시 선택하세요. ‘오프라인 준비 완료’ 후에는 인터넷 없이 불러올 수 있습니다.</p><p id="shelfSize" class="hint"></p><p>필요한 장만 저장하려면 아래 버튼을 누르세요. 나중에 ‘내 악보집’에서도 선택할 수 있습니다.</p>',[['예배용 곡만 저장','secondary',saveSelection],['계속 사용','primary',close]]);
+ spaceInfo();
+}
+
 function bookDialog(){
  if(hymnBook.busy)return;
  const loaded=!!hymnBook.data,control=[['닫기','secondary',close],[loaded?'다른 파일 열기':'ZIP 파일 선택','primary',()=>{$('bookPicker').click()}]];
@@ -3568,11 +3715,14 @@ function bookDialog(){
     control.splice(1,1);
     msg='<p class="message">이 파일은 앱과 악보집을 모두 포함합니다. 내려받은 HTML을 열면 별도로 불러올 필요가 없습니다.</p>'+msg.replace(notice,'');
   }else control.unshift(['기본곡만 보기','reset',()=>confirmAction('기본곡으로 전환','연주를 멈추고 현재 브라우저에 저장한 악보집을 제거할까요? 원래의 ZIP과 즐겨찾기는 유지됩니다.','전환',async()=>{
-    try{if(hymnBook.state==='기기에 저장됨')await bookStorage('delete')}catch{toast('저장한 악보집을 제거하지 못했습니다.');return}
+    try{if(hymnBook.storeName)await bookStorage('delete')}catch{toast('저장한 악보집을 제거하지 못했습니다.');return}
     installBook(null,null,'');showTab('all');visibleLibrary(false);loadSong(305);
   })]);
  }
+ if(loaded&&(hymnBook.state==='현재 화면에서만 사용'||hymnBook.state.startsWith('예배용 ')))msg='<button class="choice" id="selectionBtn">예배용 곡만 저장</button>'+msg;
+ if(loaded&&hymnBook.data.subset)msg='<p>기기에 저장한 예배용 악보입니다. 전곡을 보려면 다른 파일 열기에서 원래 ZIP을 선택하세요.</p>'+msg;
  show('내 악보집',msg,control);
+ if($('selectionBtn'))$('selectionBtn').onclick=saveSelection;
 }
 $('openBook').onclick=$('libBook').onclick=bookDialog;
 $('bookPicker').onchange=async e=>{
@@ -3588,17 +3738,16 @@ $('bookPicker').onchange=async e=>{
    pieces.length=0;
    const data=await parseBook(blob,true);
    $('waitBook').textContent='악보집을 기기에 저장하는 중…';
-   let stored=true,newBlob=blob;
+   let stored=true,newBlob=blob,reason='';
    try{
-     await bookStorage('write',blob);
-     newBlob=await bookStorage('read');
+     newBlob=await bookStorage('write',blob);
      if(!newBlob||newBlob.size!==blob.size)throw Error('저장 실패');
-   }catch{stored=false;newBlob=blob}
+   }catch(error){stored=false;newBlob=blob;reason=error.message}
    installBook(newBlob,data,stored?'기기에 저장됨':'현재 화면에서만 사용');
    const id=byId(current?.id)?.id||data.songs[0].id;
    visibleLibrary(false);showTab('all');loadSong(id);moveToSong();
    if(stored)toast(data.songs.length+'곡을 이 기기에 저장했습니다. 자동 반주는 연습용입니다.',5000);
-   else show('현재 화면에서만 사용 가능','<p>악보집은 열렸지만 저장할 수 없었습니다. 기기에 여유 공간을 확보한 뒤 다시 불러오세요.</p>',[['확인','primary',close]]);
+   else showSessionBook(reason);
  }catch(error){show('악보집을 열 수 없어요','<p>완전히 내려받은 셀라 악보집 ZIP을 선택하세요. 원본 PPT 압축 파일이나 손상된 파일은 읽을 수 없습니다.</p>',[['닫기','primary',close]])}
  finally{bookWait(false)}
 };
@@ -3615,8 +3764,12 @@ async function startWithBook(){
        bytes.push(new Blob([a]));
      }
      blob=new Blob(bytes,{type:'application/zip'});included.remove();
-   }else if('indexedDB' in window)blob=await bookStorage('read');
-   if(blob)installBook(blob,await parseBook(blob,false),included?'독립 실행 파일에 포함':'기기에 저장됨');
+   }else if('indexedDB' in window||'caches' in window)blob=await bookStorage('read');
+   if(blob){
+     const data=await parseBook(blob,false);
+     installBook(blob,data,included?'독립 실행 파일에 포함':'기기에 저장됨');
+     if(data.subset&&!hymnBook.catalog.has(+pref.song))pref.song=data.songs[0].id;
+   }
  }catch{msg='악보집을 열 수 없습니다. 악보집 불러오기로 ZIP을 다시 선택해 주세요.'}
  finally{
    document.body.classList.remove('loading');bookWait(false);loadSong(pref.song);requestAnimationFrame(moveToSong);

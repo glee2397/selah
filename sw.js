@@ -1,4 +1,4 @@
-const VERSION='431ec4767587';
+const VERSION='f9b422a18552';
 const BASE=self.registration.scope;
 const folder=new URL(BASE).pathname;
 const prefix='selah-shell'+(folder==='/'?'':':'+encodeURIComponent(folder))+'-';
@@ -34,7 +34,7 @@ self.addEventListener('fetch',ev=>{
   const index=path===BASE||path===key('index.html');
   if(!index&&!ASSETS.some(x=>key(x)===path))return;
   if(u.search&&!index)return;
-  if(index&&u.search&&!['?source=home','?standalone=1','?v=3','?v=4'].includes(u.search))return;
+  if(index&&u.search&&!['?source=home','?standalone=1','?v=3','?v=4','?v=41','?v=42'].includes(u.search))return;
   ev.respondWith((async()=>{
     const response=await caches.match(index?BASE:path,{cacheName:NAME,ignoreVary:true});
     return response||fetch(r);
