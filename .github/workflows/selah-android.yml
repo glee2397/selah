@@ -1,0 +1,23 @@
+name: Selah Android
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/selah-android.yml', 'SelahActivity.java', 'build-selah.sh', 'selah-android.py']
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and verify offline APK
+        run: bash build-selah.sh
+      - name: Publish test APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create android-test-$GITHUB_RUN_ID Selah.apk SHA256SUMS.txt --target "$GITHUB_SHA" --prerelease --title '셀라 Android · HDMI 발표 시험판' --notes '갤럭시탭에서 HDMI 연결 후 발표 시작을 누르세요. 시험용 서명이며 다음 시험판 설치 시 기존 앱 삭제가 필요할 수 있습니다.'
