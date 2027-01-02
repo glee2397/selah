@@ -1,4 +1,4 @@
-const VERSION='f2d1b32ff2fb';
+const VERSION='8d43e973b839';
 const BASE=self.registration.scope;
 const folder=new URL(BASE).pathname;
 const prefix='selah-shell'+(folder==='/'?'':':'+encodeURIComponent(folder))+'-';
