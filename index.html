@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko" data-selah-version="8d43e973b839">
+<html lang="ko" data-selah-version="2f5cc6ba9712">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -812,7 +812,7 @@ dialog .check{color:var(--primary)}
 </dialog>
 <div role="status" class="toast" id="toast" hidden></div>
 <noscript><div style="position:fixed;inset:0;z-index:999;background:#f4f7f5;display:grid;place-content:center;text-align:center;padding:28px;line-height:1.7;word-break:keep-all"><h2>셀라 · 찬송가 반주기</h2><p>이 미리보기에서는 반주가 실행되지 않아요.<br>웹 주소를 Safari나 Chrome에서 열어 주세요.</p></div></noscript>
-<script>const APP_VERSION="8d43e973b839";
+<script>const APP_VERSION="2f5cc6ba9712";
 const fontLicense="Noto Music \u00b7 Copyright 2018 Google Inc. All Rights Reserved.\nNoto Serif CJK KR\nCopyright: 2010-2012, Google Corporation\nLicense: SIL-1.1\n -----------------------------------------------------------\n SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n -----------------------------------------------------------\n .\n PREAMBLE\n .\n The goals of the Open Font License (OFL) are to stimulate worldwide\n development of collaborative font projects, to support the font\n creation efforts of academic and linguistic communities, and to provide\n a free and open framework in which fonts may be shared and improved in\n partnership with others.\n .\n The OFL allows the licensed fonts to be used, studied, modified and\n redistributed freely as long as they are not sold by themselves. The\n fonts, including any derivative works, can be bundled, embedded,\n redistributed and/or sold with any software provided that any reserved\n names are not used by derivative works. The fonts and derivatives,\n however, cannot be released under any other type of license. The\n requirement for fonts to remain under this license does not apply to\n any document created using the fonts or their derivatives.\n .\n DEFINITIONS\n .\n \"Font Software\" refers to the set of files released by the Copyright\n Holder(s) under this license and clearly marked as such. This may\n include source files, build scripts and documentation.\n .\n \"Reserved Font Name\" refers to any names specified as such after the\n copyright statement(s).\n .\n \"Original Version\" refers to the collection of Font Software components\n as distributed by the Copyright Holder(s).\n .\n \"Modified Version\" refers to any derivative made by adding to,\n deleting, or substituting -- in part or in whole -- any of the\n components of the Original Version, by changing formats or by porting\n the Font Software to a new environment.\n .\n \"Author\" refers to any designer, engineer, programmer, technical writer\n or other person who contributed to the Font Software.\n .\n PERMISSION & CONDITIONS\n .\n Permission is hereby granted, free of charge, to any person obtaining a\n copy of the Font Software, to use, study, copy, merge, embed, modify,\n redistribute, and sell modified and unmodified copies of the Font\n Software, subject to the following conditions:\n .\n 1) Neither the Font Software nor any of its individual components, in\n Original or Modified Versions, may be sold by itself.\n .\n 2) Original or Modified Versions of the Font Software may be bundled,\n redistributed and/or sold with any software, provided that each copy\n contains the above copyright notice and this license. These can be\n included either as stand-alone text files, human-readable headers or\n in the appropriate machine-readable metadata fields within text or\n binary files as long as those fields can be easily viewed by the user.\n .\n 3) No Modified Version of the Font Software may use the Reserved Font\n Name(s) unless explicit written permission is granted by the\n corresponding Copyright Holder. This restriction only applies to the\n primary font name as presented to the users.\n .\n 4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\n Software shall not be used to promote, endorse or advertise any\n Modified Version, except to acknowledge the contribution(s) of the\n Copyright Holder(s) and the Author(s) or with their explicit written\n permission.\n .\n 5) The Font Software, modified or unmodified, in part or in whole, must\n be distributed entirely under this license, and must not be distributed\n under any other license. The requirement for fonts to remain under this\n license does not apply to any document created using the Font Software.\n .\n TERMINATION\n .\n This license becomes null and void if any of the above conditions are\n not met.\n .\n DISCLAIMER\n .\n THE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\n EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\n MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\n OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\n COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\n INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\n DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\n FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\n OTHER DEALINGS IN THE FONT SOFTWARE.\n";
 
 /* TimGM6mb, (c) 2004 Tim Brechbill, 2010 David Bolton. GPL-2.
@@ -3275,7 +3275,9 @@ $('presentOptions').onclick=()=>{
  const modes=[['auto','자동 선택','확장이 감지되면 두 화면으로, 그 외에는 한 화면으로 발표합니다.'],['single','한 화면 발표','악보와 가사를 전체 화면으로 보여 줍니다. 화면을 누르면 재생과 종료 버튼이 잠시 나타납니다.'],['dual','두 화면 발표','조작창과 교인용 창을 분리합니다. 교인용 창을 외부 화면으로 옮겨 한 번 누르세요.']];
  function draw(){
    content.innerHTML='<p class="message">'+(screen.isExtended===true?'확장 화면이 감지되었습니다.':'확장 화면을 감지하지 못하면 두 화면 발표를 직접 선택하세요.')+'</p>'+modes.map(([id,label,hint])=>optionButton(id,label,id===choice,hint)).join('')+
+   '<button id="displayTest" class="secondary" style="width:100%;margin:10px 0">외부 모니터 진단</button>'+
    '<details><summary>모니터 연결 방법과 단축키</summary><p>윈도우에서는 Win + P에서 확장을 선택하고 창 관리와 팝업을 허용하세요. 갤럭시 탭은 확장 가능한 DeX, iPad는 외장 화면에 창을 옮길 수 있는 모델에서 두 화면을 사용할 수 있습니다. 복제 방식은 한 화면 발표를 선택하세요.</p><p>Space 재생·일시정지, B 화면 가리기, Page Up과 Page Down 쪽 이동, A 자동 복귀, Esc 한 화면 발표 종료. 발표를 끝내도 연주는 계속됩니다.</p></details>';
+   $('displayTest').onclick=screenDiagnostic;
    each('[data-choice]',b=>b.onclick=()=>{choice=b.dataset.choice;draw()},content);
  }
  function apply(){pref.displayMode=choice;save();close()}
@@ -3306,6 +3308,112 @@ setInterval(()=>{
  catch{stage.window=stage.target=null;screenControls();wake()}
  if(player.playing)stageUpdate('tick');
 },65);
+
+function screenDiagnostic(){
+ const api=typeof window.getScreenDetails==='function';
+ let popup,timer,target,serial=0,details;
+ const yes=x=>x===undefined?'확인 불가':x?'예':'아니요';
+ const size=s=>s.width+' × '+s.height+' CSS px'+(s.devicePixelRatio?' · 배율 '+s.devicePixelRatio:'');
+ const error=e=>[e.name,e.message].filter(Boolean).join(' ').slice(0,180);
+ const lines=new Map();
+ function log(key,value){
+   lines.set(key,value);
+   report.value=Array.from(lines,([k,v])=>k+'  '+v).join('\n');
+ }
+ function stop(){
+   clearInterval(timer);
+   try{popup?.close()}catch{}
+   popup=null;
+ }
+ function cleanup(){
+   serial++;stop();
+   details?.removeEventListener('screenschange',changed);
+   details?.removeEventListener('currentscreenchange',changed);
+   window.removeEventListener('pagehide',cleanup);
+ }
+ function changed(){
+   stop();target=null;test.disabled=true;
+   msg.textContent='화면 구성이 바뀌었습니다. 다시 검사해 주세요.';
+   log('화면 변경','다시 검사 필요');
+ }
+ async function copyReport(){
+   try{await navigator.clipboard.writeText(report.value);msg.textContent='진단 결과를 복사했습니다.'}
+   catch{report.focus();report.select();report.setSelectionRange(0,report.value.length);msg.textContent='선택된 내용을 길게 눌러 복사하세요.'}
+ }
+ show('외부 모니터 진단','<p id="dmMsg" role="status" style="margin:0 0 10px"></p><textarea readonly id="dmReport" aria-label="진단 결과" style="width:100%;height:clamp(135px,32vh,310px);padding:12px;box-sizing:border-box;font:inherit;font-size:14px;line-height:1.6;color:#183e35;background:#f1f6f4;border-radius:12px;border:1px solid #ccddd6"></textarea><div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0"><button class="primary" id="dmTest" disabled>송출 테스트</button><button class="secondary" id="dmStop" hidden>테스트 종료</button></div><div id="dmCheck" hidden><p>녹색 시험 화면이 어디에 보이나요?</p><div class="options"><button>외부 모니터</button><button>탭에만 표시</button><button>안 보임</button></div></div><small>진단 결과는 기기에서만 표시됩니다. 테스트 창은 30초 후 닫힙니다.</small>',[['닫기','secondary',close],['다시 검사','secondary',run],['결과 복사','primary',copyReport]]);
+ const report=$('dmReport'),msg=$('dmMsg'),test=$('dmTest'),end=$('dmStop'),check=$('dmCheck');
+ modal.addEventListener('close',cleanup,{once:true});
+ window.addEventListener('pagehide',cleanup,{once:true});
+ function finish(){stop();end.hidden=true;msg.textContent='테스트를 종료했습니다. 실제로 보인 위치를 선택해 주세요.'}
+ end.onclick=finish;
+ for(const b of check.querySelectorAll('button'))b.onclick=()=>{finish();log('직접 확인',b.textContent);check.hidden=true;msg.textContent='표시 위치를 기록했습니다. 결과 복사를 눌러 주세요.';report.scrollTop=report.scrollHeight};
+ async function run(){
+   cleanup();window.addEventListener("pagehide",cleanup,{once:true});target=details=null;const n=serial;lines.clear();test.disabled=true;end.hidden=check.hidden=true;
+   msg.textContent='창 관리 권한을 요청하면 허용을 선택하세요.';
+   log('셀라',APP_VERSION);
+   log('브라우저',navigator.userAgent.match(/SamsungBrowser\/[^ ]+|(?:Chrome|CriOS|Firefox|Version)\/[^ ]+/)?.[0]||'기타');
+   log('보안 연결',yes(window.isSecureContext));
+   log('현재 화면',size(screen));
+   log('확장 감지',yes(screen.isExtended));
+   log('화면 조회 API',api?'지원':'미지원');
+   log('전체 화면 API',yes(document.fullscreenEnabled??document.webkitFullscreenEnabled));
+   log('창 관리 권한','확인 중');
+   log('화면 수','조회 전');
+   log('송출','미실행');
+   let fail;
+   if(api)try{
+     const d=await window.getScreenDetails();
+     if(n!==serial)return;
+     details=d;
+     d.addEventListener('screenschange',changed);
+     d.addEventListener('currentscreenchange',changed);
+     log('화면 수',d.screens.length+'개');
+     d.screens.forEach((s,i)=>log('화면 '+(i+1)+(s===d.currentScreen?' (현재)':s.isInternal?' (내장)':s.isInternal===false?' (외부)':''),size(s)+' · 위치 '+s.left+', '+s.top));
+     target=d.screens.find(s=>s!==d.currentScreen&&s.isInternal===false)||d.screens.find(s=>s!==d.currentScreen);
+   }catch(e){fail=e}
+   if(n!==serial)return;
+   let perm=details&&!fail?'허용':'확인 불가';
+   try{const p=await navigator.permissions.query({name:'window-management'});perm=({granted:'허용',denied:'거부',prompt:'요청 필요'})[p.state]||p.state}catch{}
+   if(n!==serial)return;
+   log('창 관리 권한',perm);
+   if(fail||!api){target=null;log('화면 수','확인 불가');log('조회 사유',fail?error(fail):'getScreenDetails 없음')}
+   const busy=stage.target||stage.single;
+   test.disabled=!!busy;
+   msg.textContent=busy?'발표 종료 후 송출 테스트를 실행하세요.':!api?'이 브라우저는 모니터 목록을 제공하지 않습니다. 일반 창 열기만 시험할 수 있습니다.':fail?'화면을 조회하지 못했습니다. 사이트 권한을 확인하세요.':target?'다른 화면이 감지되었습니다. 송출 테스트를 눌러 위치를 확인하세요.':'브라우저에 화면이 하나만 보입니다. 일반 창 열기만 시험할 수 있습니다.';
+   test.textContent=target?'송출 테스트':'일반 창 테스트';
+   report.scrollTop=0;
+ }
+ test.onclick=()=>{
+   stop();
+   try{
+     const t=target;
+     log('대상',t?'화면 '+(details.screens.indexOf(t)+1):'자동 지정 불가 · 일반 창');
+     const w=popup=window.open('','_blank',t?'popup=yes,left='+t.availLeft+',top='+t.availTop+',width='+t.availWidth+',height='+t.availHeight:'popup=yes,width=850,height=480');
+     if(!w||w.closed)throw new Error('팝업이 차단되었거나 창이 열리지 않음');
+     const doc=w.document;
+     doc.title='셀라 · 송출 테스트';
+     doc.body.style.cssText='background:#125542;color:white;display:grid;place-content:center;text-align:center;margin:0;height:100vh;font:4vmin sans-serif';
+     doc.body.innerHTML='<h1>셀라 송출 테스트</h1><p>외부 모니터에 이 문구가 보이면 정상입니다.</p><button style="font:inherit;padding:12px">테스트 종료</button>';
+     doc.querySelector('button').onclick=finish;
+     log('송출','창 열림 · 실제 위치 확인 필요');
+     log('전체 화면 요청','시도 중');
+     const record=v=>{if(popup===w)log('전체 화면 요청',v)};
+     try{
+       const el=doc.documentElement;
+       const req=el.requestFullscreen||el.webkitRequestFullscreen;
+       if(!req)record('미지원');
+       else Promise.resolve(req.call(el,t?{screen:t}:{})).then(()=>record(fullscreen(doc)?'전체 화면 진입':'진입 확인 불가'),e=>record(error(e)));
+     }catch(e){record(error(e))}
+     end.hidden=check.hidden=false;msg.textContent='시험 화면이 표시된 위치를 아래에서 선택하세요.';
+     const start=Date.now();
+     timer=setInterval(()=>{if(w.closed||Date.now()-start>30000){finish();return}
+       try{log('시험 창',size(w.screen)+' · 위치 '+w.screenX+', '+w.screenY)}catch{}
+     },600);
+   }catch(e){stop();log('송출',error(e));msg.textContent='창 열기에 실패했습니다. 셀라 사이트의 팝업 권한을 확인하세요.'}
+ };
+ run();
+}
+if(location.hash==='#display-test')window.addEventListener('load',()=>setTimeout(()=>{if(!modal.open)screenDiagnostic()},300),{once:true});
 
 
 // Numbered images, user lyrics and MIDI can be installed with one file selection.
